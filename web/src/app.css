@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./family/css/index.css";
+@import "./family/css/tailwind.css";
+@import "./family/css/theme-unclash.css";
+/* Phone: the same limit as the family. Low: a phone held sideways, or a very low window. */
+@custom-variant phone (@media (width < 900px));
+@custom-variant wide (@media (width >= 900px));
+
+@layer base {
+  body { overflow: hidden; }
+  * { scrollbar-width: thin; scrollbar-color: var(--fam-edge) transparent; }
+}
+
+/* The stage of the family, with our own parts: the buttons of a panel stay in sight while its text scrolls,
+   the chat is a fourth view on a phone, and a phone held sideways has the panel beside the model. */
+@layer components {
+  .u-stage { --in: 10px; --list: 292px; --card: 320px; --start: calc(var(--list) + 2 * var(--in)); --end: calc(var(--card) + 2 * var(--in)); }
+  .u-stage[data-hide~="start"] { --start: var(--in); }
+  .u-stage[data-hide~="end"] { --end: var(--in); }
+  .u-stage .u-panel { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .u-stage .fam-stage-start { width: var(--list); height: calc(100% - 2 * var(--in)); }
+  .u-stage .fam-stage-end { width: var(--card); display: flex; flex-direction: column; gap: 8px; height: calc(100% - 2 * var(--in)); padding: 0; overflow: visible; pointer-events: none; }
+  .u-stage .fam-stage-end > * { pointer-events: auto; min-height: 0; }
+  .u-stage .fam-stage-tools { inset-inline: var(--start) var(--end); }
+  .u-stage .fam-stage-tools[data-top] { inset-block: var(--in) auto; }
+  .u-stage .fam-stage-tools .fam-btn:disabled { background: transparent; opacity: .5; }
+  .u-scroll { min-height: 0; flex: 1; overflow-y: auto; }
+  .u-news { position: absolute; z-index: 1; inset-inline: var(--start) var(--end); inset-block-start: calc(var(--in) + 48px); display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+  .u-label { position: absolute; padding: 2px 6px; border-radius: var(--fam-radius-small); background: var(--fam-raised); color: var(--fam-ink); font-size: var(--fam-text-small); font-weight: var(--fam-weight-name); white-space: nowrap; box-shadow: var(--fam-shadow); }
+
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .u-stage { --list: 256px; --card: 288px; }
+  }
+  @media (max-width: 899px) {
+    .u-stage { grid-template-rows: minmax(0, 1fr) auto; }
+    .u-stage .fam-stage-start, .u-stage .fam-stage-end { width: auto; height: 60dvh; max-height: none; }
+    .u-stage .fam-stage-end { background: var(--fam-raised); overflow: hidden; pointer-events: auto; }
+    .u-stage .fam-stage-end > * { flex: 1; border-radius: 0; box-shadow: none; }
+    .u-stage[data-show="list"] > .fam-stage-end, .u-stage:is([data-show="card"], [data-show="chat"]) > .fam-stage-start, .u-stage[data-show="none"] > :is(.fam-stage-start, .fam-stage-end) { display: none; }
+    .u-stage[data-show="list"] .fam-stage-start, .u-stage[data-show="chat"] .fam-stage-end { height: calc(100dvh - var(--fam-bar) - 68px); margin-top: 0; }
+    .u-stage .fam-stage-tools[data-top] { inset-inline: 10px; inset-block: 68px auto; }
+    .u-news { inset-inline: 10px; inset-block-start: 130px; }
+    .u-stage:not([data-show="none"]) :is(.fam-stage-tools, .u-news) { display: none; } /* the picture is small here: keep it free */
+  }
+  /* Very low: the whole panel scrolls, and only the decision stays in sight. */
+  @media (max-height: 499px) {
+    .u-stage .u-panel { overflow-y: auto; }
+    .u-stage .u-panel > :is(header, footer, div) { flex: none; overflow: visible; }
+    .u-stage .u-panel > footer { position: sticky; bottom: 0; background: var(--fam-raised); }
+    .u-stage .u-panel .fam-decide { grid-template-columns: 1.3fr 1fr 1fr; }
+    .u-stage .u-panel .fam-decide > :first-child { grid-column: auto; }
+  }
+  /* A phone held sideways: the panel goes beside the model, not under it. */
+  @media (max-width: 899px) and (max-height: 499px) {
+    .u-stage { display: block; }
+    .u-stage .fam-stage-view { position: absolute; inset: 0; }
+    .u-stage:is(.u-stage, [data-show]) > :is(.fam-stage-start, .fam-stage-end) { position: absolute; inset: 0 0 0 auto; width: min(54%, 400px); height: 100%; margin: 0; border-radius: var(--fam-radius-sheet) 0 0 var(--fam-radius-sheet); }
+    .u-stage .fam-stage-switch { inset-inline: 10px calc(min(54%, 400px) + 10px); }
+    .u-stage[data-show="none"] .fam-stage-switch { inset-inline-end: 10px; }
+  }
+}

@@ -1,0 +1,14 @@
+name: Something is wrong
+description: Unclash does not do what it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "What happened?", description: "What did you do, what did you see, and what did you expect?" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Computer, options: [Windows, Mac, Linux] }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version, placeholder: "1.0.0" }
+  - type: textarea
+    attributes: { label: Files, description: "Which program made the IFC file? Attach a file only if you may share it. Never attach client files." }

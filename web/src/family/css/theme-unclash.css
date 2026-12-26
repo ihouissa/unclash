@@ -1,0 +1,12 @@
+/* Made by scripts/tokens.mjs from pack/tokens. Do not edit. */
+/* Unclash: the only file that differs between apps. */
+:root, [data-app="unclash"] {
+  --fam-accent: #d6246e;
+  --fam-accent-menu: var(--fam-ink);
+}
+[data-theme="dark"], [data-app="unclash"][data-theme="dark"], [data-theme="dark"] [data-app="unclash"] {
+  --fam-accent: #ff5c9c;
+}
+@media (prefers-color-scheme: dark) { [data-theme="auto"], [data-app="unclash"][data-theme="auto"], [data-theme="auto"] [data-app="unclash"] {
+  --fam-accent: #ff5c9c;
+} }

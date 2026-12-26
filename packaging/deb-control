@@ -1,0 +1,11 @@
+Package: unclash
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Unclash contributors
+Section: science
+Priority: optional
+Depends: libc6 (>= 2.31)
+Recommends: google-chrome-stable | microsoft-edge-stable | chromium | www-browser
+Description: Find and decide clashes between building trades
+ Unclash reads one IFC file for each trade, finds where they clash and helps
+ a person decide each problem beside a 3D view. Files stay on this computer.

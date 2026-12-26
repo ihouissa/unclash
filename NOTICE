@@ -1,0 +1,24 @@
+Unclash
+Copyright 2026 Ibrahim Houissa and the Unclash contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Other software in the packages keeps its own licence. The main parts:
+  IfcOpenShell            LGPL-3.0-or-later   reads IFC files. It is a separate Python package that you can replace.
+  Manifold                Apache-2.0          exact solids
+  NumPy, SciPy            BSD-3-Clause
+  FastAPI, MCP SDK        MIT
+  React, Base UI, three.js, Tailwind CSS   MIT
+  Lucide                  ISC
+  Inter                   OFL-1.1             letters of the app, the report and the logo
+  IBM Plex Sans Arabic    OFL-1.1             Arabic letters
+The packages hold the full texts in THIRD-PARTY.txt.
+
+tests/schemas holds the BCF 2.1 schemas, (c) buildingSMART International Ltd., CC BY-ND 4.0, unchanged.
+Source: https://github.com/buildingSMART/BCF-XML. They are used in tests only.
+
+The example model is not part of this software. The app downloads it when a person asks for it:
+  West Riverside Hospital IFC Models, by Wawan Solihin, OpenIFC Model Repository, University of Auckland, CC BY 3.0.
+  Source: https://openifcmodel.cs.auckland.ac.nz/
+  Unclash converts it for display and shows it as a fictional hospital in Doha.
+  The pictures in docs/pictures show this converted model.

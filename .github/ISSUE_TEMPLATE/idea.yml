@@ -1,0 +1,9 @@
+name: An idea
+description: Something that would help your work
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: "What are you trying to do at work?", description: "Tell us the task first. The solution can come later." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What would help?" }

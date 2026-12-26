@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Unclash
+Comment=Find and decide clashes between building trades
+Exec=/opt/unclash/unclash
+Icon=unclash
+Terminal=false
+Categories=Engineering;Construction;Graphics;
+StartupWMClass=Unclash

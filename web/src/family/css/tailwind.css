@@ -1,0 +1,45 @@
+/* Made by scripts/tokens.mjs from pack/tokens. Do not edit. */
+/* Tailwind 4 names: bg-surface, text-soft, rounded-panel, p-4 and so on. */
+@theme inline {
+  --color-bg: var(--fam-bg);
+  --color-side: var(--fam-side);
+  --color-surface: var(--fam-surface);
+  --color-raised: var(--fam-raised);
+  --color-tint: var(--fam-tint);
+  --color-tint-hover: var(--fam-tint-hover);
+  --color-line: var(--fam-line);
+  --color-line-strong: var(--fam-line-strong);
+  --color-edge: var(--fam-edge);
+  --color-ink: var(--fam-ink);
+  --color-soft: var(--fam-soft);
+  --color-main: var(--fam-main);
+  --color-main-hover: var(--fam-main-hover);
+  --color-on-main: var(--fam-on-main);
+  --color-focus: var(--fam-focus);
+  --color-danger: var(--fam-danger);
+  --color-danger-hover: var(--fam-danger-hover);
+  --color-danger-tint: var(--fam-danger-tint);
+  --color-on-danger: var(--fam-on-danger);
+  --color-warn: var(--fam-warn);
+  --color-warn-tint: var(--fam-warn-tint);
+  --color-accent: var(--fam-accent);
+  --radius-small: var(--fam-radius-small);
+  --radius-control: var(--fam-radius-control);
+  --radius-panel: var(--fam-radius-panel);
+  --radius-sheet: var(--fam-radius-sheet);
+  --text-small: var(--fam-text-small);
+  --text-body: var(--fam-text-body);
+  --text-large: var(--fam-text-large);
+  --text-title: var(--fam-text-title);
+  --text-page: var(--fam-text-page);
+  --text-figure: var(--fam-text-figure);
+  --font-sans: var(--fam-font);
+  --shadow-float: var(--fam-shadow);
+  --default-transition-duration: var(--fam-duration-fast);
+  --default-transition-timing-function: var(--fam-ease);
+}
+/* The dark: classes work for data-theme="dark", and for "auto" on a dark device. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where([data-theme="auto"], [data-theme="auto"] *) { @slot; } }
+}

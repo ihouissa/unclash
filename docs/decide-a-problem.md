@@ -1,0 +1,20 @@
+# Decide a problem
+
+![A problem: what clashes, where, and the proposal above the Approve button](pictures/decide.png)
+
+The list starts with the most serious problems. Open one. The card shows:
+- **What clashes:** each part with its trade and size.
+- **Where:** floor, part of the plan, and height.
+- **Proposal:** one or more solutions that the code tested, how sure it is, who must act, and what it does not know.
+
+In the 3D view, magenta is the overlap. A dashed line is the proposal; it does not exist yet.
+
+| Button | What it does |
+|---|---|
+| **Approve** | You agree with the proposal. It goes into the export |
+| **Change** | You try another distance or direction, and the code tests it |
+| **Reject** | You do not want this proposal |
+
+Each decision goes into the decision log (under **More**), and you can undo it. If a new file changes a place that you decided, the problem says **Check again**.
+
+**More space for the model:** hide the list or the card with the button in its corner. On a phone, select **Model**.

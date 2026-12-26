@@ -1,0 +1,54 @@
+/* Made by scripts/tokens.mjs from design.tokens.json. Import it before the family files: it clears the Tailwind names. */
+:root {
+  --c-scene: #e6e6e9;
+  --c-clash: #a70a64;
+  --c-ghost: #18181b;
+  --c-str: #9ca6a5;
+  --c-arc: #ccc5a7;
+  --c-mech: #1a629a;
+  --c-plumb: #22936e;
+  --c-sprinkle: #c46111;
+  --c-elec: #f0ea7b;
+  --c-fire: #3b1f4e;
+}
+:root[data-theme="dark"] {
+  --c-scene: #131417;
+  --c-clash: #f01870;
+  --c-ghost: #ffffff;
+  --c-str: #9dafad;
+  --c-arc: #4d4835;
+  --c-mech: #4394e5;
+  --c-plumb: #5df5d3;
+  --c-sprinkle: #f4922e;
+  --c-elec: #f8e349;
+  --c-fire: #843cb5;
+}
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] {
+  --c-scene: #131417;
+  --c-clash: #f01870;
+  --c-ghost: #ffffff;
+  --c-str: #9dafad;
+  --c-arc: #4d4835;
+  --c-mech: #4394e5;
+  --c-plumb: #5df5d3;
+  --c-sprinkle: #f4922e;
+  --c-elec: #f8e349;
+  --c-fire: #843cb5;
+} }
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-scene: var(--c-scene);
+  --color-clash: var(--c-clash);
+  --color-ghost: var(--c-ghost);
+  --color-str: var(--c-str);
+  --color-arc: var(--c-arc);
+  --color-mech: var(--c-mech);
+  --color-plumb: var(--c-plumb);
+  --color-sprinkle: var(--c-sprinkle);
+  --color-elec: var(--c-elec);
+  --color-fire: var(--c-fire);
+  --radius-*: initial;
+  --text-*: initial;
+}

@@ -1,0 +1,74 @@
+{
+  "$description": "Unclash's own design values: the colours of its work area. Letters, corners, spacing and all other colours come from src/family (project family-ui). npm run tokens writes src/tokens.css.",
+  "color": {
+    "$type": "color",
+    "light": {
+      "scene": {
+        "$value": "#e6e6e9",
+        "$description": "Background of the 3D model"
+      },
+      "clash": {
+        "$value": "#a70a64",
+        "$description": "Only for an overlap. No trade and no button uses it"
+      },
+      "ghost": {
+        "$value": "#18181b",
+        "$description": "A proposal that does not exist yet: dashed ink"
+      },
+      "str": {
+        "$value": "#9ca6a5"
+      },
+      "arc": {
+        "$value": "#ccc5a7"
+      },
+      "mech": {
+        "$value": "#1a629a"
+      },
+      "plumb": {
+        "$value": "#22936e"
+      },
+      "sprinkle": {
+        "$value": "#c46111"
+      },
+      "elec": {
+        "$value": "#f0ea7b"
+      },
+      "fire": {
+        "$value": "#3b1f4e"
+      }
+    },
+    "dark": {
+      "scene": {
+        "$value": "#131417",
+        "$description": "Background of the 3D model"
+      },
+      "clash": {
+        "$value": "#f01870"
+      },
+      "ghost": {
+        "$value": "#ffffff"
+      },
+      "str": {
+        "$value": "#9dafad"
+      },
+      "arc": {
+        "$value": "#4d4835"
+      },
+      "mech": {
+        "$value": "#4394e5"
+      },
+      "plumb": {
+        "$value": "#5df5d3"
+      },
+      "sprinkle": {
+        "$value": "#f4922e"
+      },
+      "elec": {
+        "$value": "#f8e349"
+      },
+      "fire": {
+        "$value": "#843cb5"
+      }
+    }
+  }
+}
