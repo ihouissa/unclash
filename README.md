@@ -14,6 +14,8 @@
   <img alt="licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-d6246e?style=flat-square">
 </p>
 
+<p align="center"><a href="https://github.com/ihouissa/all-hands-build"><img src="docs/brand/allhandsbuild.svg" width="18" height="18" align="center" alt=""></a> Part of <a href="https://github.com/ihouissa/all-hands-build"><b>All Hands Build</b></a>: open-source construction software, built together.</p>
+
 <p align="center"><a href="#a-tour">A tour</a> · <a href="#start-it">Start it</a> · <a href="#build-it-with-us">Build it with us</a> · <a href="#what-it-cannot-do-yet">Limits</a> · <a href="#how-it-works">How it works</a></p>
 
 <p align="center"><img src="docs/pictures/decide.png" alt="A drain and two water pipes go through a steel beam. The list of problems is on the left, the proposal on the right"></p>
@@ -126,9 +128,9 @@ Code finds and measures each clash. Rules from published standards sort them. A 
 - [Connect your AI](docs/connect-your-ai.md)
 - [Settings](docs/settings.md)
 
-## The family
+## All Hands Build
 
-Five open-source apps for people who build things. They share one look, and each works alone.
+[All Hands Build](https://github.com/ihouissa/all-hands-build) is a family of five open-source apps for people who build things. They share one look, and each works alone.
 
 <table>
   <tr>
