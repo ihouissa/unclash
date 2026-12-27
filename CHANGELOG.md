@@ -7,6 +7,7 @@
 - 3D view, for computer and phone, light and dark.
 - Export: BCF 2.1, report, spreadsheet.
 - The BCF file and the report leave out an approval when a new file changed that place, until a person checks it again.
+- "Check again" also sees a part that moved while the overlap stayed as deep as before.
 - Compare rounds when a trade sends a new file.
 - A file that is already in the project is refused, so a wrong choice cannot lock the project or make an empty round.
 - Connection for your own AI (MCP), with an add-on for Claude Desktop.
