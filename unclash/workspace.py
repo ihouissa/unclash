@@ -28,6 +28,20 @@ def mm(x):
     return int(round(x * 1000))
 
 
+MOVED = 5  # mm. A new export of the same model can shift a shape a little; that is not a change
+
+
+def changed(was, now):
+    """Other clashes, another depth, or an overlap in another place. Older logs hold only the depth, as one number."""
+    if was.keys() != now.keys():
+        return True
+    for c, new in now.items():
+        old = was[c] if isinstance(was[c], list) else [was[c]]
+        if old[0] != new[0] or any(abs(a - b) >= MOVED for a, b in zip(old[1:], new[1:])):
+            return True
+    return False
+
+
 def plural(n, word):
     return f"{n} {word}{'' if n == 1 else 'es' if word.endswith(('s', 'sh', 'ch')) else 's'}"
 
@@ -221,7 +235,7 @@ class Workspace:
         if e:
             status = {"approve": "approved", "reject": "rejected"}[e["action"]]
             was = e["basis"].get(pid)
-            stale = was is not None and was != self.basis(pid)
+            stale = was is not None and changed(was, self.basis(pid))
         big = self.raw[g["clashes"][0]]
         return dict(id=pid, title=g["title"], kind=g["kind"], list=g["list"], floor=g["floor"], trades=g["trades"],
                     clashes=len(g["clashes"]), depth_mm=mm(g["depth"]), size_mm=[mm(big["hi"][i] - big["lo"][i]) for i in range(3)],
@@ -287,8 +301,8 @@ class Workspace:
         return bool(self.before) and not any(c in self.before["clashes"] for c in self.get(pid)["clashes"])
 
     def basis(self, pid):
-        """What a decision was based on. If this changes, the decision needs a new look."""
-        return {c["id"]: mm(c["depth"]) for c in self.clashes_of(pid)}
+        """What a decision was based on: the depth of each clash and the box of its overlap, in mm. If this changes, the decision needs a new look."""
+        return {c["id"]: [mm(x) for x in (c["depth"], *c["lo"], *c["hi"])] for c in self.clashes_of(pid)}
 
     def part(self, trade, guid):
         q = self.sorter.part[trade][guid]

@@ -1,4 +1,5 @@
 """Known clashes, known clean cases, exact sizes, versions."""
+import json
 import math
 import random
 
@@ -96,6 +97,36 @@ def test_decision_goes_stale_when_the_clash_changes(make, tmp_path):
     p = Project(ws.p.dir)
     p.replace("plumb", plumbing(tmp_path / "p2.ifc", move=dict(beam=(-2, -2.9, 2))))
     assert Workspace(p.dir).summary(pid)["stale"]
+
+
+@pytest.mark.parametrize("to, stale", [
+    ((-1.95, -3, 2), True),    # 50 mm along the beam: the overlap is as deep as before, but in another place
+    ((-1.998, -3, 2), False),  # 2 mm: a new export of the same model can differ by that
+    ((-2, -3, 2.05), False)])  # along its own length: it goes through the beam at the same place
+def test_decision_goes_stale_when_the_clash_moves(make, tmp_path, to, stale):
+    ws = make()
+    pid = next(g["id"] for g in ws.problems.values() if g["kind"] == "beam")
+    ws.decide("approve", [pid])
+    depth = ws.summary(pid)["depth_mm"]
+    p = Project(ws.p.dir)
+    p.replace("plumb", plumbing(tmp_path / "p2.ifc", move=dict(beam=to)))
+    ws = Workspace(p.dir)
+    assert ws.summary(pid)["depth_mm"] == depth and ws.summary(pid)["stale"] == stale
+    ws.decide("approve", [pid])  # a person looked again
+    assert not Workspace(p.dir).summary(pid)["stale"]
+
+
+def test_an_older_log_without_places_can_still_be_read(make, tmp_path):
+    """Before the place was kept, a decision held only the depth of each clash."""
+    ws = make()
+    pid = next(g["id"] for g in ws.problems.values() if g["kind"] == "beam")
+    e = ws.decide("approve", [pid])
+    e["basis"][pid] = {c["id"]: round(c["depth"] * 1000) for c in ws.clashes_of(pid)}
+    ws.log_path.write_text(json.dumps(e) + "\n", encoding="utf-8")
+    assert not Workspace(ws.p.dir).summary(pid)["stale"]
+    e["basis"][pid] = {c: d + 1 for c, d in e["basis"][pid].items()}
+    ws.log_path.write_text(json.dumps(e) + "\n", encoding="utf-8")
+    assert Workspace(ws.p.dir).summary(pid)["stale"]
 
 
 def test_deleted_part_is_called_out(make, tmp_path):
