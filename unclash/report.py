@@ -47,5 +47,9 @@ def html(ws, snapshots):
         note = f"<dt>Note<dd>{e(ev['note'])}" if ev["note"] else ""
         out.append(f"<article><div><h3>{pid} {e(d['title'])}</h3><p>{e(' '.join(d['explain'][1:3]))}</p><dl><dt>Where<dd>{e(d['where'])}"
                    f"<dt>Proposal<dd>{e(o['text'])}<dt>Who acts<dd>{e(', '.join(o['who']))}<dt>Not known<dd>{e('; '.join(o['unknown']))}{note}</dl></div><div>{img}</div></article>")
+    again = approved(ws, changed=True)
+    if again:
+        out.append(f"<h2>Check again: {len(again)}</h2><p>The model changed at these places after the approval, so the approved proposal is not in this report.</p><table><tr><th>Problem<th>What<th>Floor</tr>"
+                   + "".join(f"<tr><td>{pid}<td>{e(ws.problems[pid]['title'])}<td>{e(ws.problems[pid]['floor'])}</tr>" for pid, _ in again) + "</table>")
     out.append("<h2>Limits</h2>" + "".join(f"<p>{e(x)}</p>" for x in LIMITS) + f"<p class=sub>{e(info.get('credit', ''))}</p></html>")
     return "".join(out)

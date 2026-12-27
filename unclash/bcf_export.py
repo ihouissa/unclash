@@ -9,8 +9,11 @@ import numpy as np
 AUTHOR = "Unclash"
 
 
-def approved(ws):
-    return [(pid, e) for pid, e in sorted(ws.status_map().items()) if e["action"] == "approve" and pid in ws.problems]
+def approved(ws, changed=False):
+    """Approved problems, ready for the other trades. With `changed`, the ones where the model changed after the approval:
+    their proposal can be wrong now, so nothing sends them until a person has looked again."""
+    st = ws.status_map()
+    return [(pid, e) for pid, e in sorted(st.items()) if e["action"] == "approve" and pid in ws.problems and ws.summary(pid, st)["stale"] == changed]
 
 
 def text(parent, tag, value):

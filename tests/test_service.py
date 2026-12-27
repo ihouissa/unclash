@@ -98,6 +98,36 @@ def test_bcf_with_schema_and_a_separate_reader(live):
     assert got == want
 
 
+def test_an_approval_that_a_new_file_changed_is_not_sent(live, tmp_path):
+    """The page said "Check again", but the BCF file still told the trade to make the old move."""
+    from conftest import plumbing
+    url, st = live
+    c = page(url)
+    kinds = {g["kind"]: pid for pid, g in st.ws.problems.items()}
+    beam, slab = kinds["beam"], kinds["slab"]
+    act(c, "approve", problems=[beam, slab])
+
+    def sent():
+        z = zipfile.ZipFile(io.BytesIO(c.get("/api/export.bcf").content))
+        text = "".join(z.read(n).decode() for n in z.namelist() if n.endswith("markup.bcf"))
+        return {pid for pid in (beam, slab) if f"<Title>{pid} " in text}
+    assert sent() == {beam, slab}
+    f = plumbing(tmp_path / "v2.ifc", move=dict(beam=(-2, -2.9, 2)))
+    assert c.post("/api/upload/plumb?name=v2.ifc", content=f.read_bytes()).status_code == 200
+    end = time.time() + 30
+    while st.job and time.time() < end:
+        time.sleep(0.1)
+    assert st.ws.summary(beam)["stale"] and not st.ws.summary(slab)["stale"]
+    assert sent() == {slab}
+    assert c.get("/api/state").json()["approved"] == dict(ready=1, changed=[beam])
+    r = c.get("/report").text
+    assert "Approved: 1<" in r and "Check again: 1<" in r and f"<h3>{beam}" not in r
+    said = act(c, "export").json()
+    assert said["approved"] == 1 and said["check_again"] == [beam] and beam in said["text"]
+    act(c, "approve", problems=[beam])  # a person looked again
+    assert sent() == {beam, slab} and "Check again" not in c.get("/report").text
+
+
 def test_mcp_drives_the_open_view_but_cannot_approve(live):
     url, st = live
     from mcp.client.session import ClientSession

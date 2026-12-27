@@ -10,4 +10,6 @@ Select **Export**.
 | **Report** | People who want paper or a PDF. Totals and approved problems |
 | **All clashes (CSV)** | A spreadsheet. Each clash, and each pair that could not be checked |
 
+If a new file changed a place after you approved it, that problem says **Check again**. The BCF file and the approved part of the report leave it out until you decide again.
+
 The BCF file was checked against the official BCF 2.1 schemas and opened with a separate reader. It was not tried in the BIM programs of other companies.

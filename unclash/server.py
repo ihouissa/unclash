@@ -135,6 +135,7 @@ class App:
                          dz_mm=round(ws.p.dz(t) * 1000, 1), parts=len(ws.p.model(t).parts),
                          pack=next(dict(key=k["key"], floors=k["floors"]) for k in self.packs if k["trade"] == t)) for t, d in ws.p.trades.items()],
             origin=ws.p.origin(), floors=[dict(name=n, z=z) for n, z in ws.sorter.floors], counts=ws.counts(),
+            approved=dict(ready=len(bcf_export.approved(ws)), changed=[pid for pid, _ in bcf_export.approved(ws, changed=True)]),
             kinds={k: dict(list=v[0], title=v[1], why=v[2]) for k, v in KINDS.items()}, lists=LISTS, file_check=ws.file_check(),
             unmeasured=sum(len(ws.p.pair(a, b)["stats"]["unmeasured"]) for a, b in ws.p.combos()),
             unmeasured_main=sum(len(ws.p.pair(a, b)["stats"]["unmeasured"]) for a, b in ws.p.combos() if "arc" not in (a, b)),
