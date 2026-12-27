@@ -6,6 +6,7 @@
 - Tested proposals. A person approves, changes or rejects, and can undo.
 - 3D view, for computer and phone, light and dark.
 - Export: BCF 2.1, report, spreadsheet.
+- The BCF file and the report leave out an approval when a new file changed that place, until a person checks it again.
 - Compare rounds when a trade sends a new file.
 - Connection for your own AI (MCP), with an add-on for Claude Desktop.
 - Packages for Windows, Mac and Linux. See the status in the README.

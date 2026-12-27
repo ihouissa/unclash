@@ -191,9 +191,12 @@ class Commands:
         return dict(text="Suggestion removed.")
 
     def do_export(self):
-        n = len(bcf_export.approved(self.ws))
-        return dict(text=f"{plural(n, 'approved problem')} ready to export." if n else "Nothing is approved yet, so there is nothing to export.",
-                    approved=n, bcf="/api/export.bcf", report="/report")
+        n, again = len(bcf_export.approved(self.ws)), [pid for pid, _ in bcf_export.approved(self.ws, changed=True)]
+        text = f"{plural(n, 'approved problem')} ready to export." if n else "There is nothing to export." if again else "Nothing is approved yet, so there is nothing to export."
+        if again:
+            text += (f" The model changed at {plural(len(again), 'approved problem')} after the approval: {', '.join(again[:6])}{' and more' if len(again) > 6 else ''}. "
+                     f"The export leaves {'it' if len(again) == 1 else 'them'} out until a person checks again.")
+        return dict(text=text, approved=n, check_again=again, bcf="/api/export.bcf", report="/report")
 
     def do_say(self, text, problem=None, actor="ai", source="mcp"):
         """Put a message in the chat. Numbers and IDs must come from results that this AI received."""
