@@ -124,6 +124,36 @@ def test_add_a_file_later(live, tmp_path):  # noqa: F811
     assert set(st.cmds.view["trades"]) == set(st.ws.p.trades)
 
 
+@pytest.mark.parametrize("wrong", ["s.ifc", "p1.ifc"])  # the file of another trade, and the file that is already there
+def test_a_file_that_is_already_here_is_not_a_new_version(live, tmp_path, wrong):  # noqa: F811
+    """The structure file as a new plumbing file once ended in a project that nobody could open again."""
+    url, st = live
+    c = page(url)
+    cfg, files = (st.folder / "project.json").read_bytes(), st.folder / "files"
+    r = c.post("/api/upload/plumb?name=other name.ifc", content=(tmp_path / wrong).read_bytes())
+    wait(st)
+    assert r.status_code == 400 and "other name.ifc is already in this project, under" in r.json()["error"]
+    assert c.get("/api/state").json()["round"]["n"] == 1 and (st.folder / "project.json").read_bytes() == cfg
+    assert not list(files.iterdir())  # the refused copy does not stay on the disk
+    # the right file still works
+    f = plumbing(tmp_path / "v2.ifc", move=dict(beam=(-2, 0, 0)))
+    assert c.post("/api/upload/plumb?name=v2.ifc", content=f.read_bytes()).status_code == 200
+    wait(st)
+    assert c.get("/api/state").json()["round"]["n"] == 2
+
+
+def test_the_same_file_twice_makes_no_project(live, tmp_path):  # noqa: F811
+    url, st = live
+    c, before = page(url), st.folder
+    s = structure(tmp_path / "a.ifc")
+    (tmp_path / "b.ifc").write_bytes(s.read_bytes())
+    assert new(c, "Twice", [("str", s), ("plumb", tmp_path / "b.ifc")]).status_code == 200
+    wait(st)
+    assert st.folder == before and not (st.work / "twice").exists() and c.get("/api/state").status_code == 200
+    with pytest.raises(NotUsable, match="a.ifc and b.ifc are the same file"):
+        Project.create(tmp_path / "t", dict(name="Twice"), dict(str=s, plumb=tmp_path / "b.ifc"))
+
+
 def test_two_files_for_one_trade(tmp_path):
     p = Project.create(tmp_path / "p", dict(name="Two"), dict(str=structure(tmp_path / "s.ifc"), plumb=[
         plumbing(tmp_path / "p1.ifc", drop=("beam", "graze", "near", "hole")), plumbing(tmp_path / "p2.ifc", drop=("slab", "graze", "near", "hole"))]))

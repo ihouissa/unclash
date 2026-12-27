@@ -69,6 +69,11 @@ class Project:
         folder = Path(folder)
         trades = {}
         given = {t: [source(p) for p in ([ps] if isinstance(ps, (str, Path)) else ps)] for t, ps in files.items()}
+        seen = {}
+        for s in (s for ss in given.values() for s in ss):
+            if s["sha"] in seen:
+                raise NotUsable(f"{seen[s['sha']]} and {s['file']} are the same file. Choose each file once.")
+            seen[s["sha"]] = s["file"]
         whole = {t: ss for t, ss in given.items() if t != "split" and ss}
         found = {}
         for s in given.get("split", []):
@@ -115,9 +120,17 @@ class Project:
     def dz(self, trade):
         return float(self.trades[trade].get("dz", 0.0))
 
+    def new_source(self, path):
+        """A file that is not in this project yet. Two trades with the same file would share one model folder."""
+        s = source(path)
+        for d in self.trades.values():
+            if any(s["sha"] == x["sha"] for x in d["sources"]):
+                raise NotUsable(f"{s['file']} is already in this project, under {d['name']}. Choose another file.")
+        return s
+
     def replace(self, trade, path, index=0):
         """A new version of one file. The old converted model and results stay on disk."""
-        old, new = self.trades[trade]["sources"][index]["sha"], source(path)
+        old, new = self.trades[trade]["sources"][index]["sha"], self.new_source(path)
         for t, d in list(self.trades.items()):
             if t == trade or d["split"] and any(s["sha"] == old for s in d["sources"]):  # a split file serves several trades
                 sources = [new if s["sha"] == old else s for s in d["sources"]]
@@ -126,9 +139,7 @@ class Project:
 
     def add(self, trade, path):
         """One more file: for a trade that is new here, or beside the files of a trade that has some."""
-        s = source(path)
-        if any(s["sha"] == x["sha"] for d in self.trades.values() for x in d["sources"]):
-            raise NotUsable(f"{s['file']} is already in this project.")
+        s = self.new_source(path)
         todo = [t for t in split_counts(path) if t not in self.trades] if trade == "split" else [trade]
         if not todo:
             raise NotUsable("Every trade in this file already has its own file in this project.")
