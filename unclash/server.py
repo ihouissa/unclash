@@ -478,6 +478,11 @@ def create(folder, hosts, work=None):
         if st.job:
             raise HTTPException(409, "Another run is in progress")
         path = await receive(req, name, st.folder / "files" / secrets.token_hex(4))
+        try:
+            await asyncio.to_thread(st.ws.p.new_source, path)  # say it now, while the window with the files is open
+        except NotUsable as e:
+            shutil.rmtree(path.parent, ignore_errors=True)
+            raise HTTPException(400, str(e))
         st.start_job(f"Reading the new {st.ws.p.trades[trade]['name'].lower()} file", lambda p: p.replace(trade, path, index))
         return dict(text="Started")
 
