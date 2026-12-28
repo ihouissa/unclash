@@ -10,6 +10,7 @@ import time
 
 from . import bcf_export
 from .guard import Ledger
+from .propose import clean
 from .sort import KINDS
 from .workspace import LISTS, plural
 
@@ -158,14 +159,7 @@ class Commands:
     # proposing -----------------------------------------------------------------------
     def do_propose(self, problem, option=0, direction=None, distance_mm=None, margin_mm=None, reason="", actor="person", source="you"):
         """Test an option or a changed one. From an AI it also becomes a suggestion on the card."""
-        change = {}
-        if direction:
-            change["direction"] = str(direction)
-        for k, v, lo, hi in (("distance_mm", distance_mm, 1, 3000), ("margin_mm", margin_mm, 0, 1000)):
-            if v is not None:
-                if not lo <= float(v) <= hi:
-                    raise ValueError(f"{k} must be between {lo} and {hi}")
-                change[k] = int(round(float(v)))
+        change = clean({k: v for k, v in dict(direction=direction, distance_mm=distance_mm, margin_mm=margin_mm).items() if v is not None})
         opts = self.ws.options(problem, change)
         if not opts:
             raise ValueError(f"The code found no option for {problem}. A person must look at it.")
