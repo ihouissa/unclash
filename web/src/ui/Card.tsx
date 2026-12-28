@@ -11,21 +11,21 @@ const WAYS = ['up', 'down', 'north', 'south', 'east', 'west', 'north-east', 'nor
 
 export function Card({ picture, hide }: { picture: () => Promise<Blob | null>; hide: ReactNode }) {
   const d = use(s => s.detail), view = use(s => s.view), busy = use(s => s.busy);
-  const [edit, setEdit] = useState(false), [note, setNote] = useState(''), [all, setAll] = useState(false), [change, setChange] = useState<Change>({}), [tried, setTried] = useState<Option[] | null>(null), [wait, setWait] = useState(false), [raw, setRaw] = useState(false), form = useRef<HTMLFieldSetElement>(null);
+  const [edit, setEdit] = useState(false), [note, setNote] = useState(''), [all, setAll] = useState(false), [change, setChange] = useState<Change>({}), [wait, setWait] = useState(false), [raw, setRaw] = useState(false), form = useRef<HTMLFieldSetElement>(null);
   useEffect(() => { if (edit) form.current?.scrollIntoView({ block: 'center' }); }, [edit]);
-  useEffect(() => { setEdit(false); setNote(''); setAll(false); setTried(null); setRaw(false); }, [d?.id]);
+  useEffect(() => { setEdit(false); setNote(''); setAll(false); setRaw(false); }, [d?.id]);
   if (!d) return null;
-  const opts = tried ?? d.options, i = Math.min(view?.option ?? 0, Math.max(0, opts.length - 1)), o = opts[i];
-  const used = tried ? change : view?.change ?? null, open = d.status === 'open' || d.stale, series = d.alike.length;
+  const opts = d.options, i = Math.min(view?.option ?? 0, Math.max(0, opts.length - 1)), o = opts[i];
+  const open = d.status === 'open' || d.stale, series = d.alike.length;
   const ids = all ? [d.id, ...d.alike] : [d.id];
-  const choose = (n: number) => { setTried(null); setEdit(false); run('show', { problem: d.id, option: n }); };
+  const choose = (n: number) => { setEdit(false); run('show', { problem: d.id, option: n }); };
   const test = async () => {
-    setWait(true);
-    try { const r = await post<Option[]>(`/api/options/${d.id}`, change); setTried(r); const s = get(); set({ detail: { ...s.detail!, options: r } }); if (!r.length) set({ error: 'No tested option fits that change.' }); }
+    setWait(true); set({ error: null });
+    try { const r = await post<Option[]>(`/api/options/${d.id}`, change); const s = get(); if (s.detail?.id === d.id) set({ detail: { ...s.detail, options: r, change } }); if (!r.length) set({ error: 'No tested option fits that change.' }); }
     catch (e) { set({ error: (e as Error).message }); }
     setWait(false);
   };
-  const finish = async (a: 'approve' | 'reject') => { setWait(true); await decide(a, ids, i, used && Object.keys(used).length ? used : null, note, picture); setWait(false); setEdit(false); setTried(null); };
+  const finish = async (a: 'approve' | 'reject') => { setWait(true); await decide(a, ids, i, d.change ?? null, note, picture); setWait(false); setEdit(false); };
   const startEdit = () => { setChange(o?.action === 'opening' ? { margin_mm: o.margin_mm } : { direction: o?.direction, distance_mm: o?.distance_mm }); setEdit(true); };
   const sg = d.suggestion, name = (guid: string) => d.parts.find(p => p.guid === guid)?.what ?? 'part';
   const sec = 'space-y-1', note_ = <input aria-label="Note for the log" placeholder="Note for the log (optional)" value={note} onChange={e => setNote(e.target.value)} className="fam-input" />;
@@ -52,9 +52,9 @@ export function Card({ picture, hide }: { picture: () => Promise<Blob | null>; h
           <dl className="grid grid-cols-[72px_1fr] gap-x-3 gap-y-1.5"><dt className="text-soft">How sure</dt><dd><Level of={3} n={SURE[o.sure][1]} word={SURE[o.sure][0]} /><span className="block">{o.why.join(' ')}</span></dd><dt className="text-soft">Who acts</dt><dd>{o.who.join(', ')}</dd><dt className="text-soft">Not known</dt><dd>{o.unknown.join('. ')}.</dd></dl></>}
       </section> : d.list !== 'aside' ? <p className="fam-note">The code found no move of less than 1 m that works. A person must look at this one.</p> : <p className="text-soft">Set aside by a rule. No action is proposed.</p>}
       {edit && o && <fieldset ref={form} className="space-y-3 rounded-control bg-tint p-3"><legend className="sr-only">Change the proposal</legend>
-        {o.action === 'opening' ? <label className="fam-field"><span className="fam-label">Free space on each side, mm</span><input type="number" min={0} max={1000} step={5} className="fam-input" value={change.margin_mm ?? ''} onChange={e => setChange({ margin_mm: +e.target.value })} /></label>
+        {o.action === 'opening' ? <label className="fam-field"><span className="fam-label">Free space on each side, mm</span><input type="number" min={0} max={1000} step={5} className="fam-input" value={change.margin_mm ?? ''} onChange={e => setChange({ margin_mm: mm(e.target.value) })} /></label>
           : <div className="grid grid-cols-2 gap-2"><label className="fam-field"><span className="fam-label">Direction</span><select className="fam-input" value={change.direction} onChange={e => setChange({ ...change, direction: e.target.value })}>{WAYS.map(w => <option key={w}>{w}</option>)}</select></label>
-            <label className="fam-field"><span className="fam-label">Distance, mm</span><input type="number" min={1} max={3000} step={10} className="fam-input" value={change.distance_mm ?? ''} onChange={e => setChange({ ...change, distance_mm: +e.target.value })} /></label></div>}
+            <label className="fam-field"><span className="fam-label">Distance, mm</span><input type="number" min={1} max={3000} step={10} className="fam-input" value={change.distance_mm ?? ''} onChange={e => setChange({ ...change, distance_mm: mm(e.target.value) })} /></label></div>}
         <div className="flex gap-2"><Button className="bg-raised!" disabled={wait} onClick={test}>{wait ? 'Testing' : 'Test this change'}</Button><Button kind="quiet" onClick={() => setEdit(false)}>Close</Button></div>
       </fieldset>}
       <section aria-label="The problem" className={sec}><h3>The problem</h3><p>{d.explain.filter(x => x !== d.check).join(' ')}</p></section>
@@ -80,4 +80,5 @@ function Row({ e, both }: { e: Element; both: boolean }) {
     {(both || e.side === 'b') && e.depth_mm > 0 && <span className="shrink-0 text-small text-soft">{e.through ? 'goes through' : `${e.depth_mm} mm in`}</span>}</li>;
 }
 
+const mm = (x: string) => x === '' ? null : +x;
 const head = (o: Option) => o.new || o.left ? `No clean move found. Best try: ${o.title.replace('Move', 'move')}` : `Proposal: ${o.title}`;

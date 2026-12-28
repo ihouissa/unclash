@@ -10,7 +10,7 @@ import numpy as np
 
 from . import pack
 from .project import ENGINE, Project, write_json
-from .propose import Proposer
+from .propose import Proposer, clean
 from .rules import SOURCES
 from .runs import FITTING, LINEAR
 from .sort import KINDS, Sorter, is_drain
@@ -310,7 +310,8 @@ class Workspace:
                     name_from_file=q["name"][:120], system_from_file=q["system"][:80])
 
     def options(self, pid, change=None):
-        key = (pid, json.dumps(change or {}, sort_keys=True))
+        change = clean(change or {})
+        key = (pid, json.dumps(change, sort_keys=True))
         if key not in self._options:
             g = self.get(pid)
             if len(g["clashes"]) > 300:
@@ -503,7 +504,7 @@ class Workspace:
             return e
 
     def decide(self, action, pids, option=0, change=None, note=""):
-        opts, basis = {}, {}
+        opts, basis, change = {}, {}, clean(change or {})
         for pid in pids:
             basis[pid] = self.basis(pid)
             if action == "approve":
@@ -512,7 +513,7 @@ class Workspace:
                     raise ValueError(f"{pid} has no proposal to approve")
                 opts[pid] = o[min(option, len(o) - 1)]
         return self._append(dict(actor="person", action=action, problems=pids, options=opts, basis=basis,
-                                 change=change or {}, note=note[:1000]))
+                                 change=change, note=note[:1000]))
 
     def undo(self, n=None):
         undone = {e["target"] for e in self.log if e["action"] == "undo"}

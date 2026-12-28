@@ -16,6 +16,7 @@ CLEAR = 0.025       # gap left after a move, m
 JOIN = 0.30         # penetrations closer than this share one opening, m
 MAX_MOVE = 1.0
 EASE = {"fire": 0, "elec": 1, "plumb": 2, "sprinkle": 3, "mech": 4}  # which trade usually moves first
+LIMITS = {"distance_mm": ("distance", 1, 3000), "margin_mm": ("free space", 0, 1000)}  # what a person or an AI may set, mm
 SIDE = {"up": (0, 0, 1), "down": (0, 0, -1)}
 
 
@@ -25,6 +26,21 @@ def up_to(x, step):
 
 def mm(x):
     return int(round(x * 1000))
+
+
+def clean(change):
+    """The values that somebody set. A value that makes no sense is refused with a reason; it is never dropped or used as it is."""
+    out = {"direction": str(change["direction"])} if change.get("direction") else {}
+    for k, (word, lo, hi) in LIMITS.items():
+        if k in change:
+            try:
+                v = float(change[k])
+            except (TypeError, ValueError):
+                v = math.nan
+            if not lo <= v <= hi:
+                raise ValueError(f"Give a {word} from {lo} to {hi} mm")
+            out[k] = int(round(v))
+    return out
 
 
 class Proposer:

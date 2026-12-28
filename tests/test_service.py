@@ -128,6 +128,23 @@ def test_an_approval_that_a_new_file_changed_is_not_sent(live, tmp_path):
     assert sent() == {beam, slab} and "Check again" not in c.get("/report").text
 
 
+def test_a_change_that_makes_no_sense_is_refused(live):
+    """"-500 mm south" came back as a clean move, and could be approved and sent. An empty distance was ignored without a word."""
+    url, st = live
+    c = page(url)
+    kinds = {g["kind"]: pid for pid, g in st.ws.problems.items()}
+    beam, slab = kinds["beam"], kinds["slab"]
+    way = st.ws.options(beam)[0]["direction"]
+    for pid, key, bad, good in ((beam, "distance_mm", (-500, 0, None, "", "x", 9000), 300), (slab, "margin_mm", (-50, None, 5000), 0)):
+        for v in bad:
+            change = dict(direction=way) | {key: v}
+            r = c.post(f"/api/options/{pid}", json=change)
+            assert r.status_code == 400 and "mm" in r.json()["error"], (key, v)
+            r = act(c, "approve", problems=[pid], change=change)
+            assert r.status_code == 400 and not st.ws.log, (key, v)
+        assert c.post(f"/api/options/{pid}", json={key: good} | (dict(direction=way) if pid == beam else {})).json()[0][key] == good
+
+
 def test_mcp_drives_the_open_view_but_cannot_approve(live):
     url, st = live
     from mcp.client.session import ClientSession

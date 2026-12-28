@@ -69,7 +69,8 @@ async function open(id: string, clash: string | null, shapes = true) {
   try {
     const [detail, focus] = await Promise.all([call<Detail>(`/api/problem/${id}`), shapes || s.focus?.problem !== id ? call<Focus>(`/api/focus/${id}${clash ? `?clash=${clash}` : ''}`) : s.focus]);
     if (t !== token) return;
-    if (s.view?.change) detail.options = await call<Detail['options']>(`/api/options/${id}`, s.view.change);
+    const change = s.view?.change;
+    if (change) { detail.options = await call<Detail['options']>(`/api/options/${id}`, change); detail.change = change; }
     if (detail.status === 'approved' && !detail.stale && detail.decision?.option) detail.options = [detail.decision.option];
     set({ detail, focus });
     if (detail.list !== s.list) { set({ list: detail.list }); await loadList(detail.list); }

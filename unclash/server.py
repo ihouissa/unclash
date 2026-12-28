@@ -288,7 +288,7 @@ def create(folder, hosts, work=None):
         need_person(req)
         change = await req.json()
         try:
-            return await asyncio.to_thread(st.ws.options, pid, {k: change[k] for k in ("margin_mm", "direction", "distance_mm") if change.get(k)})
+            return await asyncio.to_thread(st.ws.options, pid, {k: change[k] for k in ("margin_mm", "direction", "distance_mm") if k in change})
         except (KeyError, ValueError) as e:
             raise HTTPException(400, str(e.args[0]))
 
