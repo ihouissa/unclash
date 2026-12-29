@@ -5,6 +5,7 @@
 - Exact clashes between trades, joined into problems, with severity from published rules.
 - Tested proposals. A person approves, changes or rejects, and can undo.
 - A changed proposal needs a real number: a distance from 1 to 3000 mm, or a free space from 0 to 1000 mm. An empty or negative value is refused, and an approval saves the change that was tested and shown.
+- The check settings need a number too. An empty field was read as 0 mm and made every touch a clash.
 - 3D view, for computer and phone, light and dark.
 - Export: BCF 2.1, report, spreadsheet.
 - The BCF file and the report leave out an approval when a new file changed that place, until a person checks it again.

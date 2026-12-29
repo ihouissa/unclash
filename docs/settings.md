@@ -7,6 +7,8 @@
 | Clearance to keep | Files, Checks | 0 mm |
 | Colours: like this device, light, dark | More | Like this device |
 
+Overlaps to ignore can be 0 to 200 mm, and clearance 0 to 300 mm. An empty field is not 0: Unclash asks for a number. If you change a value but do not run the checks, the old value stays in use.
+
 ## Where projects are
 | Computer | Folder |
 |---|---|

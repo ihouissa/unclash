@@ -28,6 +28,7 @@ from .intake import NotUsable, looks_like_ifc, scan
 from .local_model import LocalModel
 from .mcp_tools import make
 from .project import Project, Stopped
+from .propose import number
 from .sort import KINDS
 from .workspace import LISTS, Workspace
 
@@ -504,9 +505,11 @@ def create(folder, hosts, work=None):
     async def checks(req: Request):
         need_person(req)
         b = await req.json()
-        tol, cl = float(b["tolerance_mm"]), float(b["clearance_mm"])
-        if not (0 <= tol <= 200 and 0 <= cl <= 300):
-            raise HTTPException(400, "Use 0 to 200 mm for tolerance and 0 to 300 mm for clearance")
+        try:
+            tol = number(b.get("tolerance_mm"), "a size for the overlaps to ignore", 0, 200)
+            cl = number(b.get("clearance_mm"), "a clearance", 0, 300)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
 
         def change(p):
             p.cfg["checks"] = dict(tolerance=tol / 1000, clearance=cl / 1000)

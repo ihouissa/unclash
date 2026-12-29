@@ -145,6 +145,23 @@ def test_a_change_that_makes_no_sense_is_refused(live):
         assert c.post(f"/api/options/{pid}", json={key: good} | (dict(direction=way) if pid == beam else {})).json()[0][key] == good
 
 
+def test_an_empty_check_setting_is_not_zero(live):
+    """An empty field ran every check at 0 mm, so each touch became a clash, and the page did not say so."""
+    url, st = live
+    c = page(url)
+    before = dict(st.ws.p.cfg["checks"])
+    for key, hi in (("tolerance_mm", 200), ("clearance_mm", 300)):
+        for v in ("", None, "x", -1, hi + 1, "nan"):
+            r = c.post("/api/checks", json=dict(tolerance_mm=10, clearance_mm=0) | {key: v})
+            assert r.status_code == 400 and f"from 0 to {hi} mm" in r.json()["error"], (key, v)
+    assert c.post("/api/checks", json=dict(tolerance_mm=10)).status_code == 400
+    assert not st.job and st.ws.round["n"] == 1 and st.ws.p.cfg["checks"] == before
+    assert c.post("/api/checks", json=dict(tolerance_mm="0", clearance_mm="25")).status_code == 200  # 0 is fine if a person typed it
+    while st.job:
+        time.sleep(0.05)
+    assert st.ws.round["n"] == 2 and st.ws.p.cfg["checks"] == dict(tolerance=0.0, clearance=0.025)
+
+
 def test_mcp_drives_the_open_view_but_cannot_approve(live):
     url, st = live
     from mcp.client.session import ClientSession
