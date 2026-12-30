@@ -1,10 +1,17 @@
 """A tiny two-trade building with answers that are known in advance."""
+import socket
+import threading
+import time
+from contextlib import contextmanager
+
 import ifcopenshell
 import ifcopenshell.api
 import ifcopenshell.guid
 import numpy as np
 import pytest
+import uvicorn
 
+from unclash import server
 from unclash.project import Project
 from unclash.workspace import Workspace
 
@@ -94,6 +101,23 @@ def mixed(path):
         t = ifcopenshell.api.run("root.create_entity", b.f, ifc_class=kind, name=name)
         b.f.create_entity("IfcRelDefinesByType", GlobalId=ifcopenshell.guid.new(), RelatedObjects=[e], RelatingType=t)
     return b.write(path)
+
+
+@contextmanager
+def serve(folder, wrap=lambda app: app):
+    """The real service on a free port. Gives its address and its App."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    app = server.create(folder, [f"127.0.0.1:{port}"])
+    u = uvicorn.Server(uvicorn.Config(wrap(app), host="127.0.0.1", port=port, log_level="error"))
+    threading.Thread(target=u.run, daemon=True).start()
+    while not u.started:
+        time.sleep(0.02)
+    try:
+        yield f"http://127.0.0.1:{port}", app.state.unclash
+    finally:
+        u.should_exit = True
 
 
 @pytest.fixture

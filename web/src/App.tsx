@@ -53,7 +53,7 @@ function Work() {
         {off.list && <div className="fam-float fam-stage-open" data-side="start" data-cover="top"><Button ref={land('list')} icon={PanelLeftOpen} aria-label="Show the list" onClick={() => put('list', false)}>List</Button></div>}
         <div className="fam-stage-end" data-cover="end">
           <section aria-label={detail ? `Problem ${detail.id}` : 'Start'} className={cx('fam-float u-panel', detail && 'wide:flex-1', show !== 'card' && 'phone:hidden')}>
-            {detail ? <Card picture={() => v.current!.picture()} hide={<span className="phone:hidden"><IconButton ref={land('card')} label="Hide the problem" icon={PanelRightClose} onClick={() => put('card', true)} /></span>} />
+            {detail ? <Card picture={async () => await v.current?.picture() ?? null} hide={<span className="phone:hidden"><IconButton ref={land('card')} label="Hide the problem" icon={PanelRightClose} onClick={() => put('card', true)} /></span>} />
               : <Start hide={<IconButton ref={land('card')} label="Hide this panel" icon={PanelRightClose} onClick={() => put('card', true)} />} />}</section>
           <section aria-label="Chat" className={cx('fam-float u-panel wide:mt-auto wide:shrink-0', chatOpen && 'wide:h-[42%]', show !== 'chat' && 'phone:hidden')}><Chat /></section>
         </div>

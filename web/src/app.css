@@ -27,6 +27,8 @@
   .u-stage .fam-stage-tools .fam-btn:disabled { background: transparent; opacity: .5; }
   .u-scroll { min-height: 0; flex: 1; overflow-y: auto; }
   .u-news { position: absolute; z-index: 1; inset-inline: var(--start) var(--end); inset-block-start: calc(var(--in) + 48px); display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+  .u-flat { position: absolute; inset: 0 var(--end) 0 var(--start); display: grid; place-content: center; padding: 12px; }
+  .u-flat > * { max-width: 420px; }
   .u-label { position: absolute; padding: 2px 6px; border-radius: var(--fam-radius-small); background: var(--fam-raised); color: var(--fam-ink); font-size: var(--fam-text-small); font-weight: var(--fam-weight-name); white-space: nowrap; box-shadow: var(--fam-shadow); }
 
   @media (min-width: 900px) and (max-width: 1099px) {
@@ -40,6 +42,7 @@
     .u-stage[data-show="list"] > .fam-stage-end, .u-stage:is([data-show="card"], [data-show="chat"]) > .fam-stage-start, .u-stage[data-show="none"] > :is(.fam-stage-start, .fam-stage-end) { display: none; }
     .u-stage[data-show="list"] .fam-stage-start, .u-stage[data-show="chat"] .fam-stage-end { height: calc(100dvh - var(--fam-bar) - 68px); margin-top: 0; }
     .u-stage .fam-stage-tools[data-top] { inset-inline: 10px; inset-block: 68px auto; }
+    .u-flat { inset: 68px 0 0; }
     .u-news { inset-inline: 10px; inset-block-start: 130px; }
     .u-stage:not([data-show="none"]) :is(.fam-stage-tools, .u-news) { display: none; } /* the picture is small here: keep it free */
   }

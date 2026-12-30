@@ -21,6 +21,7 @@ Unclash uses the shared family look (project `family-ui`, sharper style "Precise
 - The model keeps its middle in the free space between the panels (`Viewer.cover`). It frames the same thing again when that space changes, unless the person has moved the view.
 - Under 900 px one panel shows at a time, with a switch: List, Model, Problem, Chat. A tap in the list opens the card. Held sideways, the panel goes beside the model.
 - The menu has five items. Everything that is not used all the time is under More.
+- Without 3D graphics (`flat` in `Model.tsx`) a note takes the place of the model, and the model buttons go away. Everything else must work without the model.
 - Touch targets are 44 px or more on a phone. No sideways scroll at 390 px. The page never scrolls, only its panels.
 
 **Decisions**

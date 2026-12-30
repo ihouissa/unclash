@@ -21,6 +21,8 @@ Follow **Start it** in the [README](README.md). Then add the tools for the tests
 .venv/bin/python -m pytest -q tests
 npm --prefix web run types
 ```
+`tests/test_page.py` opens the built page in Chrome or Edge. Run `npm --prefix web run build` first, or it is skipped.
+
 A change to clash results needs a test with a known answer. See `tests/conftest.py` for the small building.
 
 ## Where things are
