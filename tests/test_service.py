@@ -2,16 +2,14 @@
 import asyncio
 import io
 import json
-import socket
-import threading
 import time
 import zipfile
 from pathlib import Path
 
 import httpx
 import pytest
-import uvicorn
 import xmlschema
+from conftest import serve
 
 from unclash import server
 
@@ -25,16 +23,8 @@ def live(make, monkeypatch, tmp_path):
     dist.mkdir()
     (dist / "index.html").write_text("page", encoding='utf-8')
     monkeypatch.setattr(server, "DIST", dist)
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    app = server.create(ws.p.dir, [f"127.0.0.1:{port}"])
-    u = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
-    threading.Thread(target=u.run, daemon=True).start()
-    while not u.started:
-        time.sleep(0.02)
-    yield f"http://127.0.0.1:{port}", app.state.unclash
-    u.should_exit = True
+    with serve(ws.p.dir) as out:
+        yield out
 
 
 def page(url):

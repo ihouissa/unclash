@@ -9,13 +9,15 @@ import { cx, Trade } from './kit';
 
 /** The 3D model with its tools. `layout` changes when a panel over the model comes or goes. */
 export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: string }) {
-  const el = useRef<HTMLDivElement>(null), v = useRef<Viewer | null>(null), tags = useRef<Record<string, HTMLElement | null>>({});
+  const el = useRef<HTMLDivElement>(null), [flat, setFlat] = useState(false), v = useRef<Viewer | null>(null), tags = useRef<Record<string, HTMLElement | null>>({});
   const st = use(s => s.state)!, view = use(s => s.view)!, focus = use(s => s.focus), detail = use(s => s.detail), loading = use(s => s.loading), offline = use(s => s.offline);
   const [labels, setLabels] = useState<Label[]>([]), [hit, setHit] = useState<(Part & { x: number; y: number }) | null>(null), [legend, setLegend] = useState(false), cover = useRef([0, 0, 0, 0]);
   const key = st.trades.map(t => t.pack.key).join(), first = useRef(true);
 
   useEffect(() => {
-    const x = v.current = new Viewer(el.current!, compact());
+    let x: Viewer;
+    // No 3D graphics, for example on a remote desktop. The list, the decisions and the export must still work.
+    try { x = v.current = new Viewer(el.current!, compact()); } catch (e) { console.warn(e); return setFlat(true); }
     x.origin = st.origin;
     x.onLabels = ls => { for (const l of ls) { const t = tags.current[l.key]; if (t) { const [from, end] = cover.current, w = el.current!.clientWidth - end, half = (t.firstElementChild as HTMLElement).offsetWidth; t.style.transform = `translate(${Math.round(l.key === 'ghost' ? Math.min(l.x, w - half - 12) : Math.max(from + half / 2 + 8, Math.min(l.x, w - half / 2 - 8)))}px, ${Math.round(l.y)}px)`; t.style.visibility = l.show ? 'visible' : 'hidden'; } } };
     x.onProgress = (a, b) => set({ loading: [a, b] });
@@ -44,25 +46,25 @@ export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: str
         else c[3] = Math.max(c[3], b.bottom - r.top);
       }
       cover.current = c;
-      v.current!.cover(c);
+      v.current?.cover(c);
     };
     look();
     const o = new ResizeObserver(look);
     o.observe(el.current!);
     return () => o.disconnect();
   }, [layout]);
-  useEffect(() => { v.current!.setModel(st.trades); }, [key]);
+  useEffect(() => { v.current?.setModel(st.trades); }, [key]);
   useEffect(() => {
-    v.current!.setView(view.trades, view.floor, !!view.problem && !!focus, view.mode === 'isolate', detail?.floor ?? null);
-    if (first.current) { first.current = false; if (!view.problem) v.current!.home(true); }
+    v.current?.setView(view.trades, view.floor, !!view.problem && !!focus, view.mode === 'isolate', detail?.floor ?? null);
+    if (first.current) { first.current = false; if (!view.problem) v.current?.home(true); }
   }, [key, view.trades, view.floor, view.problem, view.mode, focus, detail?.floor]);
-  useEffect(() => { if (!view.problem && !first.current) v.current!.home(); }, [view.problem, view.floor]);
+  useEffect(() => { if (!view.problem && !first.current) v.current?.home(); }, [view.problem, view.floor]);
   const marked = use(s => s.lists[s.list]), list = use(s => s.list), filter = use(s => s.filter);
   // Hundreds of dots say nothing. Without a floor or a filter, only the most serious open problems have one.
   const narrowed = !!view.floor || Object.values(filter).some(Boolean), top = Math.max(0, ...(marked ?? []).filter(undecided).map(p => p.priority)), topN = (marked ?? []).filter(p => undecided(p) && p.priority === top).length;
   useEffect(() => {
     const xs = list === 'aside' || list === 'walls' ? [] : (marked ?? []).filter(p => undecided(p) && (p.priority === top || narrowed) && (!view.floor || p.floor === view.floor) && (!filter.kind || p.kind === filter.kind) && (!filter.floor || p.floor === filter.floor) && (!filter.trade || p.trades.includes(filter.trade)) && (!filter.level || p.level === filter.level));
-    v.current!.setMarks(xs.map(p => ({ id: p.id, n: p.priority, at: [0, 1, 2].map(i => (p.lo[i] + p.hi[i]) / 2 - st.origin[i]) })));
+    v.current?.setMarks(xs.map(p => ({ id: p.id, n: p.priority, at: [0, 1, 2].map(i => (p.lo[i] + p.hi[i]) / 2 - st.origin[i]) })));
   }, [marked, list, filter, view.floor, top]);
   const last = useRef(''), drawn = useRef<unknown[]>([]);
   useEffect(() => {
@@ -70,11 +72,11 @@ export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: str
     const option = detail && f ? detail.options[Math.min(view.option, detail.options.length - 1)] ?? null : null, now = [f, option?.title, detail?.floor];
     if (f && now.every((x, i) => x === drawn.current[i])) return; // a decision changes the card, not the 3D view
     drawn.current = now;
-    v.current!.focus(f, option, id !== last.current);
+    v.current?.focus(f, option, id !== last.current);
     last.current = id;
-    setLabels(v.current!.labels);
+    setLabels(v.current?.labels ?? []);
     setHit(null);
-    v.current!.setView(view.trades, view.floor, !!f, view.mode === 'isolate', detail?.floor ?? null);
+    v.current?.setView(view.trades, view.floor, !!f, view.mode === 'isolate', detail?.floor ?? null);
   }, [focus, detail, view.option, view.problem]);
 
   const [done, total] = loading, open = (st.trades.length && detail) || null;
@@ -90,8 +92,9 @@ export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: str
         <span className={cx('u-label', l.kind === 'clash' ? 'bottom-7 -translate-x-1/2 border-2 border-clash after:absolute after:start-1/2 after:top-full after:h-7 after:w-px after:bg-clash' : l.kind === 'ghost' ? 'top-2 start-2 border border-dashed border-ghost shadow-none' : '-translate-x-1/2 -translate-y-1/2')}>
           {l.trade ? <span className="flex items-center gap-1.5"><Trade id={l.trade} />{l.text}</span> : l.text}</span></div>)}
     </div>
+    {flat && <div className="u-flat"><Note icon={Box}><b>This browser cannot show the 3D model.</b> You can still use the list, decide and export, but without pictures. To see the model, turn on graphics acceleration in the browser settings, or open Unclash in another browser.</Note></div>}
     <div className="u-news" role="status">
-      {total > done ? <span className="fam-tag bg-raised! shadow-float">Loading the model: {Math.round(done / 1e6)} of {Math.round(total / 1e6)} MB</span>
+      {flat ? null : total > done ? <span className="fam-tag bg-raised! shadow-float">Loading the model: {Math.round(done / 1e6)} of {Math.round(total / 1e6)} MB</span>
         : !detail && top > 0 && (list === 'fix' || list === 'arch') && <span className="fam-tag bg-raised! shadow-float"><i aria-hidden className="size-2.5 shrink-0 rounded-full bg-clash" />{narrowed ? 'Each dot is an open problem' : `${topN} open problems at Severity ${5 - top}`}</span>}
       {offline && <Note tone="late">Connection to the local service is lost. Trying again.</Note>}
     </div>
@@ -100,9 +103,9 @@ export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: str
       <p className="text-body font-medium first-letter:uppercase">{hit.what}</p><p className="break-words text-soft">{hit.name_from_file}</p>{hit.system_from_file && <p className="text-soft">System: {hit.system_from_file}</p>}<p className="break-all text-soft">{hit.guid}</p>
       {hit.problems!.length ? <p className="mt-2 flex flex-wrap gap-2">{hit.problems!.slice(0, 8).map(p => <button key={p} onClick={() => run('show', { problem: p })} className="font-medium underline phone:min-h-11">{p}</button>)}</p> : <p className="mt-2">No problem on this part.</p>}</div>}
   </div>
-    <div className="fam-stage-tools" data-top data-cover="top"><div className="fam-float" role="toolbar" aria-label="View">
+    {!flat && <><div className="fam-stage-tools" data-top data-cover="top"><div className="fam-float" role="toolbar" aria-label="View">
       <IconButton label="Whole building" icon={Home} onClick={() => { run('reset'); }} />
-      <IconButton label="Go back to the problem" icon={FocusIcon} disabled={!focus} onClick={() => focus && v.current!.flyTo(focus.lo, focus.hi)} />
+      <IconButton label="Go back to the problem" icon={FocusIcon} disabled={!focus} onClick={() => focus && v.current?.flyTo(focus.lo, focus.hi)} />
       <IconButton label="Only the parts of this problem" icon={Box} disabled={!open} aria-pressed={view.mode === 'isolate'} onClick={() => run('isolate', { on: view.mode !== 'isolate' })} />
       <Button kind="quiet" icon={Layers} className="wide:hidden!" onClick={() => setLegend(true)}><span className="max-w-32 truncate">{view.floor ?? 'Floors and trades'}</span></Button>
     </div></div>
@@ -112,7 +115,7 @@ export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: str
           {floorRows.map(f => <Menu.RadioItem key={f.name} value={f.name} closeOnClick className="fam-item"><span className="w-24 truncate">{f.text}</span><span className="flex h-2 w-16" aria-hidden><i className="h-full rounded-[2px] bg-edge" style={{ width: `${f.n / most * 100}%` }} /></span><span className="w-8 text-end">{f.n || ''}{f.n > 0 && <span className="sr-only"> open problems</span>}</span><span className="w-5"><Menu.RadioItemIndicator><Check className="fam-icon" aria-hidden /></Menu.RadioItemIndicator></span></Menu.RadioItem>)}
         </Menu.RadioGroup></Menu.Popup></Menu.Positioner></Menu.Portal></Menu.Root>
       <span className="my-1.5 w-px shrink-0 bg-line" aria-hidden />{trades(false)}
-    </div></div>
+    </div></div></>}
     <Dialog open={legend} onOpenChange={setLegend} title="Floors and trades">
       <label className="fam-field"><span className="fam-label">Floor</span><select value={view.floor ?? ''} onChange={e => run('floor', e.target.value ? { floor: e.target.value } : {})} className="fam-input">{floorRows.map(f => <option key={f.name} value={f.name}>{f.text}{f.name && ` (${f.n} open)`}</option>)}</select></label>
       <div className="fam-field"><span className="fam-label">Trades in the model</span><div className="grid grid-cols-2 gap-2">{trades(true)}</div></div>

@@ -7,6 +7,7 @@
 - A changed proposal needs a real number: a distance from 1 to 3000 mm, or a free space from 0 to 1000 mm. An empty or negative value is refused, and an approval saves the change that was tested and shown.
 - The check settings need a number too. An empty field was read as 0 mm and made every touch a clash.
 - 3D view, for computer and phone, light and dark.
+- The page works without 3D graphics too, for example on a remote desktop. It was blank there. Now the list, the decisions and the export work, and a message says how to get the model back.
 - Export: BCF 2.1, report, spreadsheet.
 - The BCF file and the report leave out an approval when a new file changed that place, until a person checks it again.
 - "Check again" also sees a part that moved while the overlap stayed as deep as before.
