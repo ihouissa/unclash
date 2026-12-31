@@ -15,6 +15,8 @@ In the 3D view, magenta is the overlap. A dashed line is the proposal; it does n
 | **Change** | You try another direction and distance (1 to 3000 mm), or another free space round an opening (0 to 1000 mm), and the code tests it |
 | **Reject** | You do not want this proposal |
 
+Some problems are the same in many places, for example the drains of identical bathrooms. Tick **Also decide the places like this one** to decide them together. A place that already has a decision keeps it.
+
 Each decision goes into the decision log (under **More**), and you can undo it. If a new file changes a place that you decided, the problem says **Check again**. That is when a clash is added or gone, or when an overlap is deeper, less deep, or 5 mm or more from where it was.
 
 **More space for the model:** hide the list or the card with the button in its corner. On a phone, select **Model**.

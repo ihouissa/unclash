@@ -9,7 +9,7 @@ export type Option = { action: 'opening' | 'move' | 'web'; title: string; text: 
 export type Raw = { id: string; a: string; b: string; ta: string; tb: string; depth_mm: number; gap_mm: number | null; volume_cm3: number; size_mm: number[] };
 export type Part = { guid: string; trade: string; ifc_class: string; what: string; floor: string; name_from_file: string; system_from_file: string; problems?: string[] };
 export type Change = { direction?: string; distance_mm?: number | null; margin_mm?: number | null }; // null: an empty field, which the service refuses
-export type Detail = Problem & { kind_title: string; rule: string; explain: string[]; where: string; check: string | null; elements: Element[]; basis: { text: string; source: string; url: string }[]; raw: Raw[]; parts: Part[]; alike: string[]; options: Option[]; change?: Change; // the change that `options` were tested with: an approval sends this one
+export type Detail = Problem & { kind_title: string; rule: string; explain: string[]; where: string; check: string | null; elements: Element[]; basis: { text: string; source: string; url: string }[]; raw: Raw[]; parts: Part[]; alike: string[]; alike_decided: number; options: Option[]; change?: Change; // the change that `options` were tested with: an approval sends this one
   suggestion: null | { by: string; option: number; change: Change; reason: string }; decision: null | { n: number; action: string; time: string; note: string; option: Option | null } };
 export type Mesh = { v: number[]; f: number[] };
 export type Focus = { problem: string; lo: number[]; hi: number[]; shown: number; total: number; parts: (Mesh & { guid: string; trade: string; side: 'a' | 'b'; what: string })[];

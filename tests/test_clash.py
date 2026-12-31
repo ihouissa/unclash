@@ -241,6 +241,20 @@ def test_a_changed_decision_counts_as_open(make):
     assert ws.counts()["fix"]["open"] == n
 
 
+def test_places_alike_do_not_replace_a_decision(make):
+    ws = make(extra=[(-3, 0, 2.5), (0, 3, 2.5), (4, 0, 2.5)])
+    one, two, three = next(xs for xs in ws.series.values() if len(xs) == 3)
+    assert ws.detail(one)["alike"] == [two, three]
+    no = ws.decide("reject", [two], note="Operating room below")
+    d = ws.detail(one)
+    assert d["alike"] == [three] and d["alike_decided"] == 1
+    ws.decide("approve", [one, *d["alike"]])
+    assert ws.detail(two)["decision"]["n"] == no["n"] and ws.summary(three)["status"] == "approved"
+    no["basis"][two] = {}  # the model changed there: it needs its own look, not a decision from another place
+    ws.undo()
+    assert ws.summary(two)["stale"] and ws.detail(one)["alike"] == [three]
+
+
 # shapes as real files have them -------------------------------------------------------------
 CUBE_V = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float)
 CUBE_F = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
