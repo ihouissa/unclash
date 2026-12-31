@@ -329,7 +329,8 @@ class Workspace:
             for t, i in ((c["ta"], c["a"]), (c["tb"], c["b"])):
                 if len(parts) < 60:
                     parts.setdefault(i, self.part(t, i))
-        e = self.status_map().get(pid)
+        st = self.status_map()
+        e, alike = st.get(pid), [x for x in self.series.get(g.get("series"), []) if x != pid]
         return s | dict(kind_title=KINDS[g["kind"]][1], rule=KINDS[g["kind"]][2], explain=self.explain(pid),
                         where=self.where(pid), elements=self.elements(pid),
                         check=next((x for x in self.explain(pid) if x.startswith("Check first")), None),
@@ -337,7 +338,8 @@ class Workspace:
                         raw=[dict(id=c["id"], a=c["a"], b=c["b"], ta=c["ta"], tb=c["tb"], depth_mm=mm(c["depth"]),
                                   gap_mm=None if c["gap"] is None else mm(c["gap"]), volume_cm3=round(c["volume"] * 1e6, 1),
                                   size_mm=[mm(c["hi"][i] - c["lo"][i]) for i in range(3)], lo=c["lo"], hi=c["hi"]) for c in cs[:200]],
-                        parts=list(parts.values()), alike=[x for x in self.series.get(g.get("series"), []) if x != pid],
+                        parts=list(parts.values()), alike=[x for x in alike if x not in st],  # a person can decide these together with this one
+                        alike_decided=sum(x in st for x in alike),  # and these keep their own decision
                         decision=e and {k: e[k] for k in ("n", "action", "time", "note")} | {"option": e.get("options", {}).get(pid)})
 
     def focus(self, pid, clash_id=None):

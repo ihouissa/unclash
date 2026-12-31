@@ -68,6 +68,7 @@ export function Card({ picture, hide }: { picture: () => Promise<Blob | null>; h
     </div>
     {open && d.list !== 'aside' && <footer className="space-y-2.5 border-t border-line px-3.5 py-2.5">
       {series > 0 && <Tick control={<Checkbox checked={all} onCheckedChange={setAll} />}>Also decide the {series} place{series > 1 ? 's' : ''} like this one</Tick>}
+      {series > 0 && d.alike_decided > 0 && <p className="text-small text-soft">{d.alike_decided === 1 ? '1 more has a decision already, and keeps it.' : `${d.alike_decided} more have a decision already, and keep it.`}</p>}
       {o && <p className="font-medium">{head(o)}</p>}
       <div className="[@media(height<500px)]:hidden">{note_}</div>
       <div className="fam-decide"><Button kind="main" icon={Check} disabled={wait || !!busy || !o} onClick={() => finish('approve')}>Approve{all && ` ${ids.length}`}</Button><Button disabled={wait || !o || o.action === 'web'} onClick={startEdit}>Change</Button><Button disabled={wait || !!busy} onClick={() => finish('reject')}>Reject</Button></div>

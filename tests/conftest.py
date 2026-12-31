@@ -87,7 +87,7 @@ def plumbing(path, site_z=0.0, move=None, drop=(), extra=(), at=(0, 0)):
         if k in drop:
             b.f.remove(e)
     for i, at in enumerate(extra):
-        b.solid("IfcPipeSegment", f"Extra {i}", at, (0.1, 0.1, 1.5), round_=True)
+        b.solid("IfcPipeSegment", f"Extra:{i}", at, (0.1, 0.1, 1.5), round_=True)
     return b.write(path)
 
 
