@@ -237,8 +237,10 @@ TRADE_WORDS = {"structur": "str", "architect": "arc", "mechanic": "mech", "duct"
                "drain": "plumb", "sprinkler": "sprinkle", "electric": "elec", "light": "elec", "fire alarm": "fire", "detector": "fire"}
 
 
-def parse(text, cmds):
-    """Plain commands. Returns [(name, args)] or None if the words are not understood."""
+def parse(text, cmds, following=()):
+    """Plain commands. Returns [(name, args)] or None if the words are not understood.
+
+    `following` is what the page would open next in the list that the person sees, or None if nothing there is open."""
     t = " ".join(text.lower().split())
     ids = [f"U-{int(x):04d}" for x in re.findall(r"\bu-?(\d{1,5})\b", t)]
     here = ids[0] if ids else cmds.view["problem"]
@@ -256,9 +258,13 @@ def parse(text, cmds):
     if re.search(r"\b(export|bcf|report)\b", t):
         return [("export", {})]
     if re.search(r"\bnext\b", t):
+        if following is None:
+            return "none left"
+        if following:
+            return [("show", dict(problem=following))]
         ps = cmds.ws.undecided([g for g in cmds.ws.problems.values() if g["list"] == "fix"])
         if not ps:
-            return None
+            return "none left"
         i = ps.index(here) + 1 if here in ps else 0
         return [("show", dict(problem=ps[i % len(ps)]))]
     if re.search(r"\b(group|sort|how many|count)\b", t):
@@ -298,11 +304,13 @@ HELP = ("I know these commands: show U-0001, explain, propose, propose 200 mm do
         "beams on Level 3, severity 1, group by floor, compare, export, reset. This works without AI.")
 
 
-def chat_command(text, cmds):
+def chat_command(text, cmds, following=()):
     """The built-in assistant: the same commands, no AI."""
-    plan = parse(text, cmds)
+    plan = parse(text, cmds, following)
     if plan == "decide":
         return cmds.post("unclash", "Use the buttons on the card for that. A decision needs your click, so words in a chat can never approve anything.", "built-in")
+    if plan == "none left":
+        return cmds.post("unclash", "No other open problem is in the list that you see. Remove a filter, or choose another list.", "built-in")
     if plan is None:
         return cmds.post("unclash", HELP, "built-in")
     said, extra = [], {}

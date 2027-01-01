@@ -12,6 +12,7 @@
 - The BCF file and the report leave out an approval when a new file changed that place, until a person checks it again.
 - "Check again" also sees a part that moved while the overlap stayed as deep as before.
 - "Also decide the places like this one" leaves out the places that have a decision. An approval could replace an earlier rejection there without a word.
+- "Next" stays inside the filter: on the card, on the first screen and in the chat. It opened problems that the list did not show. After the last one it says so, and offers to remove the filter.
 - Compare rounds when a trade sends a new file.
 - A file that is already in the project is refused, so a wrong choice cannot lock the project or make an empty round.
 - Connection for your own AI (MCP), with an add-on for Claude Desktop.

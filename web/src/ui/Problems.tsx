@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, CircleSlash, Loader, Search, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton, Note, Select, Tag } from '../family';
-import { loadList, pick, set, step, undecided, use } from '../store';
+import { following, loadList, matches, pick, set, step, undecided, use } from '../store';
 import type { ListId, Problem } from '../types';
 import { Decided, Level, n as num, Trade } from './kit';
 
@@ -10,14 +10,12 @@ const GROUPS = [['level', 'Severity'], ['kind', 'Type'], ['floor', 'Floor'], ['t
 type Row = { key: string; head: Problem; all: Problem[] };
 
 export function Problems({ hide }: { hide: ReactNode }) {
-  const st = use(s => s.state)!, busy = use(s => s.busy), list = use(s => s.list), xs = use(s => s.lists[s.list]), group = use(s => s.group), filter = use(s => s.filter), sel = use(s => s.view?.problem);
+  const st = use(s => s.state)!, busy = use(s => s.busy), list = use(s => s.list), xs = use(s => s.lists[s.list]), group = use(s => s.group), filter = use(s => s.filter), sel = use(s => s.view?.problem), next = use(() => following());
   const [shut, setShut] = useState<Record<string, boolean>>({}), [wide, setWide] = useState<Record<string, boolean>>({}), [more, setMore] = useState<Record<string, number>>({});
   const box = useRef<HTMLDivElement>(null);
   const floors = st.floors.map(f => f.name);
   const sections = useMemo(() => {
-    const t = (filter.text ?? '').toLowerCase();
-    const ok = (xs ?? []).filter(p => (!filter.kind || p.kind === filter.kind) && (!filter.floor || p.floor === filter.floor) && (!filter.trade || p.trades.includes(filter.trade)) && (!filter.level || p.level === filter.level)
-      && (!filter.status || p.status === filter.status) && (!t || `${p.id} ${p.title} ${p.floor} ${p.zone}`.toLowerCase().includes(t)));
+    const ok = (xs ?? []).filter(matches(filter));
     const rows = new Map<string, Row>();
     for (const p of ok) { const k = p.series ?? p.id, r = rows.get(k); if (r) r.all.push(p); else rows.set(k, { key: k, head: p, all: [p] }); }
     const by = new Map<string, Row[]>();
@@ -42,7 +40,7 @@ export function Problems({ hide }: { hide: ReactNode }) {
         {st.file_check.lined_up && <button onClick={() => set({ dialog: 'heights' })} className="fam-state min-h-7 items-center! text-start text-small underline phone:min-h-11" data-tone="done"><Check className="fam-icon" aria-hidden />Heights lined up</button>}
         {st.compare.ready && <Button wide icon={ArrowLeftRight} onClick={() => set({ dialog: 'compare' })}>Compare rounds</Button>}</>}
       {list === 'aside' ? <p className="text-small text-soft">These need no decision. A rule set them aside.</p> : <Decided done={c.problems - c.open} of={c.problems} />}
-      {!sel && list !== 'aside' && c.open > 0 && <Button kind="main" wide className="wide:hidden!" onClick={() => step()}>{c.open === c.problems ? 'Start with the first problem' : 'Open the next problem'}</Button>}
+      {!sel && list !== 'aside' && next && <Button kind="main" wide className="wide:hidden!" onClick={() => step()}>{c.open === c.problems ? 'Start with the first problem' : 'Open the next problem'}</Button>}
       <Select label="List" value={list} items={names} onValueChange={l => { if (l) { set({ list: l as ListId, filter: {} }); loadList(l as ListId); } }} />
       <div className="grid grid-cols-[1fr_104px] phone:grid-cols-[1fr_124px] gap-2">
         <label className="relative"><span className="sr-only">Find</span><Search className="fam-icon absolute start-2 top-1/2 -translate-y-1/2 text-soft" aria-hidden />
@@ -91,5 +89,13 @@ function Line({ p, alike, on, open, toggle, done }: { p: Problem; alike: number;
 }
 
 export function Steps() {
-  return <><IconButton label="Previous open problem" icon={ChevronLeft} onClick={() => step(-1)} /><IconButton label="Next open problem" icon={ChevronRight} onClick={() => step(1)} /></>;
+  const none = !use(() => following());
+  return <><IconButton label="Previous open problem" icon={ChevronLeft} disabled={none} onClick={() => step(-1)} /><IconButton label="Next open problem" icon={ChevronRight} disabled={none} onClick={() => step(1)} /></>;
+}
+
+/** Goes on inside the filter. When nothing there is open, it says so and offers the way out. */
+export function Next({ children, kind, wide }: { children: ReactNode; kind: 'main' | 'plain'; wide?: boolean }) {
+  const next = use(() => following()), rest = use(() => following(1, {})), ready = use(s => !!s.lists[s.list]);
+  if (next || !ready) return <Button kind={kind} wide={wide} disabled={!next} onClick={() => step()}>{children}</Button>;
+  return <><p className="w-full">{rest ? 'No other open problem matches the filter.' : 'No other open problem is left in this list.'}</p>{rest && <Button kind={kind} wide={wide} onClick={() => set({ filter: {} })}>Remove the filter</Button>}</>;
 }

@@ -1,10 +1,10 @@
 import { Check, Sparkles, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, Checkbox, Note, Option as Tick, Radios } from '../family';
-import { decide, get, post, run, set, step, use } from '../store';
+import { decide, get, post, run, set, use } from '../store';
 import type { Change, Element, Option } from '../types';
 import { Level, Trade } from './kit';
-import { Steps } from './Problems';
+import { Next, Steps } from './Problems';
 
 const SURE = { high: ['High', 3], medium: ['Medium', 2], low: ['Low', 1] } as const;
 const WAYS = ['up', 'down', 'north', 'south', 'east', 'west', 'north-east', 'north-west', 'south-east', 'south-west'];
@@ -45,7 +45,7 @@ export function Card({ picture, hide }: { picture: () => Promise<Blob | null>; h
       {d.decision && <div className="space-y-3 rounded-control bg-tint p-3">
         <p className="flex gap-2 font-medium"><Check className="fam-icon mt-0.5" aria-hidden />{d.decision.action === 'approve' ? `Approved: ${d.decision.option?.title ?? ''}` : 'Rejected'}</p>{d.decision.note && <p>{d.decision.note}</p>}
         {d.stale && <Note tone="soon">The model changed here after this decision. Look at it again.</Note>}
-        <div className="flex flex-wrap gap-2"><Button kind={open ? 'plain' : 'main'} onClick={() => step()}>Next problem</Button><Button kind="quiet" icon={Undo2} onClick={() => run('undo', { entry: d.decision!.n })}>Undo</Button></div></div>}
+        <div className="flex flex-wrap gap-2"><Next kind={open ? 'plain' : 'main'}>Next problem</Next><Button kind="quiet" icon={Undo2} onClick={() => run('undo', { entry: d.decision!.n })}>Undo</Button></div></div>}
       {opts.length > 0 ? <section aria-label="Proposal" className="space-y-2">
         {opts.length > 1 && <Radios label="Options" value={String(i)} onValueChange={v => choose(+v)} items={opts.map((x, n) => ({ value: String(n), label: `${x.title}${x.new ? ` (${x.new} new)` : x.left ? ` (${x.left} stay)` : ''}` }))} />}
         {o && <><h3>{head(o)}</h3><p>{o.text}</p>
