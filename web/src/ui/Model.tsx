@@ -2,7 +2,7 @@ import { Menu } from '@base-ui/react/menu';
 import { Box, Check, Focus as FocusIcon, Home, Layers, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Dialog, IconButton, Note, Tip } from '../family';
-import { compact, run, set, undecided, use } from '../store';
+import { compact, matches, run, set, undecided, use } from '../store';
 import type { Part } from '../types';
 import { Viewer, type Label } from '../view/viewer';
 import { cx, Trade } from './kit';
@@ -63,7 +63,7 @@ export function Model({ bind, layout }: { bind: (v: Viewer) => void; layout: str
   // Hundreds of dots say nothing. Without a floor or a filter, only the most serious open problems have one.
   const narrowed = !!view.floor || Object.values(filter).some(Boolean), top = Math.max(0, ...(marked ?? []).filter(undecided).map(p => p.priority)), topN = (marked ?? []).filter(p => undecided(p) && p.priority === top).length;
   useEffect(() => {
-    const xs = list === 'aside' || list === 'walls' ? [] : (marked ?? []).filter(p => undecided(p) && (p.priority === top || narrowed) && (!view.floor || p.floor === view.floor) && (!filter.kind || p.kind === filter.kind) && (!filter.floor || p.floor === filter.floor) && (!filter.trade || p.trades.includes(filter.trade)) && (!filter.level || p.level === filter.level));
+    const xs = list === 'aside' || list === 'walls' ? [] : (marked ?? []).filter(p => undecided(p) && (p.priority === top || narrowed) && (!view.floor || p.floor === view.floor) && matches(filter)(p));
     v.current?.setMarks(xs.map(p => ({ id: p.id, n: p.priority, at: [0, 1, 2].map(i => (p.lo[i] + p.hi[i]) / 2 - st.origin[i]) })));
   }, [marked, list, filter, view.floor, top]);
   const last = useRef(''), drawn = useRef<unknown[]>([]);

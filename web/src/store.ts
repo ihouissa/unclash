@@ -37,12 +37,20 @@ export async function run(name: string, args: Record<string, unknown> = {}) {
 /** No decision yet, or the model changed there after the decision. */
 export const undecided = (p: Problem) => p.status === 'open' || p.stale;
 
-/** The next problem to decide, in the order of the list: the most serious first. */
-export function step(d = 1) {
-  const xs = (s.lists[s.list] ?? []).filter(p => undecided(p) || p.id === s.view?.problem), i = xs.findIndex(p => p.id === s.view?.problem);
-  const next = xs[i < 0 ? 0 : (i + d + xs.length) % xs.length];
-  if (next && undecided(next)) pick(next.id);
+/** The problems that the person chose to see: with a filter or words in Find, only those. */
+export const matches = (f: Filter) => {
+  const t = (f.text ?? '').toLowerCase();
+  return (p: Problem) => (!f.kind || p.kind === f.kind) && (!f.floor || p.floor === f.floor) && (!f.trade || p.trades.includes(f.trade)) && (!f.level || p.level === f.level)
+    && (!f.status || p.status === f.status) && (!t || `${p.id} ${p.title} ${p.floor} ${p.zone}`.toLowerCase().includes(t));
+};
+
+/** The next problem to decide, in the order of the list: the most serious first. It stays inside the filter. */
+export function following(d = 1, filter = s.filter) {
+  const all = s.lists[s.list] ?? [], at = all.findIndex(p => p.id === s.view?.problem), ok = matches(filter);
+  const open = all.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== at && undecided(p) && ok(p));
+  return (d > 0 ? open.find(x => x.i > at) ?? open[0] : open.findLast(x => x.i < at) ?? open.at(-1))?.p.id;
 }
+export function step(d = 1) { const id = following(d); if (id) pick(id); }
 export const pick = (id: string) => { run('show', { problem: id }); if (compact()) set({ show: 'card' }); };
 
 export async function loadList(list: ListId, force = false) {
@@ -121,7 +129,7 @@ export function connect() {
 
 export async function say(text: string, model: boolean) {
   try {
-    const m = await call<Msg>('/api/chat', { text, model });
+    const m = await call<Msg>('/api/chat', { text, model, next: s.lists[s.list] ? following() ?? null : undefined });
     if (m.filter) { const { list, limit: _, offset: __, ...f } = m.filter; set({ filter: f, list: (list as ListId) ?? 'fix' }); loadList(s.list); }
   } catch (e) { fail(e); }
 }

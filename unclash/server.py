@@ -319,7 +319,7 @@ def create(folder, hosts, work=None):
                 return await asyncio.to_thread(st.model.reply, text, st.cmds)
             except Exception as e:
                 return st.cmds.post("unclash", f"The local model did not answer ({type(e).__name__}). The commands still work without it.", "built-in")
-        return await asyncio.to_thread(chat_command, text, st.cmds)
+        return await asyncio.to_thread(chat_command, text, st.cmds, b.get("next", ()))
 
     @app.get("/api/events")
     async def events(req: Request):
